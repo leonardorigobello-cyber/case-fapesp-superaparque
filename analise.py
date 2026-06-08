@@ -11,22 +11,24 @@ plt.rcParams['figure.dpi'] = 120
 filename_limpo = "dados_pipe_limpos.csv"
 
 try:
-    # Ler diretamente a base de dados tratada
+    # Ler a base de dados tratada que você me mostrou
     df = pd.read_csv(filename_limpo, sep=";", encoding='utf-8')
-    print(f"✅ Dados limpos carregados! Total de registos para análise: {df.shape[0]}")
+    print(f"✅ Dados limpos carregados com sucesso! Total de registros para análise: {df.shape[0]}")
 except Exception as e:
-    print(f"❌ Erro ao ler os dados limpos. Executou o script 'limpeza.py' primeiro? Erro: {e}")
+    print(f"❌ Erro ao ler os dados limpos. Garanta que o arquivo '{filename_limpo}' está na mesma pasta. Erro: {e}")
     exit()
 
 # ==============================================================================
 # ANÁLISE 1: Quantidade de empresas por área e sub-área do conhecimento
 # ==============================================================================
-print("\n📊 A gerar Análise 1 (Área e Sub-área)...")
+print("\n📊 Gerando Análise 1 (Área e Sub-área juntas)...")
 
 area_subarea = df.groupby(['Área do Conhecimento', 'Subárea do Conhecimento']).size().reset_index(name='Quantidade')
 area_subarea = area_subarea.sort_values(by='Quantidade', ascending=False)
+# Salva o arquivo de apoio solicitado no item 1
 area_subarea.to_csv('empresas_por_area_subarea.csv', index=False, sep=';', encoding='utf-8')
 
+# Função com quebra de linha inteligente para o gráfico e uso de 'Sub-área' com hífen
 def formatar_label(row):
     area = str(row['Área do Conhecimento']).strip()
     subarea = str(row['Subárea do Conhecimento']).strip()
@@ -39,6 +41,7 @@ df_top10_comb['Label_Formatado'] = df_top10_comb.apply(formatar_label, axis=1)
 fig, ax = plt.subplots(figsize=(13, 7))
 sns.barplot(data=df_top10_comb, x='Quantidade', y='Label_Formatado', palette='Blues_r', ax=ax)
 
+# Rótulos de dados (Data Labels) para eliminar o "adivinhar" do eixo X
 for container in ax.containers:
     ax.bar_label(container, fmt='%d', padding=8, fontsize=10, weight='bold', color='#333333')
 
@@ -56,7 +59,7 @@ plt.close()
 # ==============================================================================
 # ANÁLISE 2: Quantidade de Empresas por Cidade (Município)
 # ==============================================================================
-print("📊 A gerar Análise 2 (Distribuição por Cidades)...")
+print("📊 Gerando Análise 2 (Distribuição por Cidades)...")
 cidades = df['Município'].value_counts().head(10).reset_index()
 cidades.columns = ['Cidade', 'Quantidade']
 
@@ -70,11 +73,12 @@ plt.savefig('grafico_2_cidades.png')
 plt.close()
 
 # ==============================================================================
-# ANÁLISE 3: Empresas de Ribeirão Preto e respetivas Áreas do Conhecimento
+# ANÁLISE 3: Empresas de Ribeirão Preto e respectivas Áreas do Conhecimento
 # ==============================================================================
-print("📊 A gerar Análise 3 (Foco em Ribeirão Preto)...")
+print("📊 Gerando Análise 3 (Foco em Ribeirão Preto)...")
 df_rp = df[df['Município'].str.lower().str.contains('ribeir', na=False)].copy()
 
+# Salvando a listagem exigida de empresas e áreas locais
 empresas_rp = df_rp[['Empresa', 'Área do Conhecimento']].drop_duplicates().sort_values(by='Empresa')
 empresas_rp.to_csv('empresas_pipe_ribeirao_preto.csv', index=False, sep=';', encoding='utf-8')
 
@@ -91,9 +95,11 @@ plt.close()
 # ==============================================================================
 # ANÁLISE EXTRA: Linha do Tempo (Evolução Temporal)
 # ==============================================================================
-print("📊 A gerar Análise Extra (Evolução Temporal)...")
+print("📊 Gerando Análise Extra (Evolução Temporal)...")
 df['Data de Início'] = pd.to_datetime(df['Data de Início'], errors='coerce', dayfirst=True)
 df['Ano_Inicio'] = df['Data de Início'].dt.year
+
+# Ajuste automático considerando dados históricos de 2000 até o ano atual de 2026
 df_temporal = df[(df['Ano_Inicio'] >= 2000) & (df['Ano_Inicio'] <= 2026)]
 temporal_count = df_temporal['Ano_Inicio'].value_counts().sort_index().reset_index()
 temporal_count.columns = ['Ano', 'Projetos']
@@ -107,4 +113,4 @@ plt.tight_layout()
 plt.savefig('grafico_4_evolucao_temporal.png')
 plt.close()
 
-print("\n🚀 Sucesso! Todos os relatórios e gráficos foram criados a partir dos dados limpos!")
+print("\n🚀 Sucesso! Todos os gráficos foram gerados perfeitamente com base nos dados limpos!")
